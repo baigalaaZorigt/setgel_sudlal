@@ -1,0 +1,103 @@
+{% from "_mascot.html" import mascot, bubble %}
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Сэтгэл{% endblock %} · Сэтгэл</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% set ep = request.endpoint %}
+<aside class="side">
+  <a class="brand" href="{{ url_for('index') }}">сэтгэл</a>
+  <nav>
+    <a href="{{ url_for('index') }}" class="{{ 'on' if ep == 'index' }}"><i>🏠</i><span>Өнөөдөр</span></a>
+    <a href="{{ url_for('mood') }}" class="{{ 'on' if ep in ('mood','mood_result') }}"><i>😊</i><span>Моод</span></a>
+    <a href="{{ url_for('exercises') }}" class="{{ 'on' if ep in ('exercises','exercise') }}"><i>🧘</i><span>Дасгал</span></a>
+    <a href="{{ url_for('journal') }}" class="{{ 'on' if ep == 'journal' }}"><i>📈</i><span>Тэмдэглэл</span></a>
+    <div class="side-sep">Сэтгэл судлал</div>
+    <a href="{{ url_for('tests') }}" class="{{ 'on' if ep in ('tests','take_test','test_result') }}"><i>📋</i><span>Асуулга</span></a>
+    <a href="{{ url_for('sleep') }}" class="{{ 'on' if ep == 'sleep' }}"><i>🌙</i><span>Нойр</span></a>
+    <a href="{{ url_for('stress') }}" class="{{ 'on' if ep == 'stress' }}"><i>🌿</i><span>Стресс</span></a>
+  </nav>
+</aside>
+
+<div class="stage">
+  <header class="statbar">
+    <span class="st fire {{ 'off' if not G.streak }}" title="Streak — тасралтгүй өдөр">🔥 {{ G.streak }}</span>
+    <span class="st gem" title="Нийт XP">💎 {{ G.total }}</span>
+    <span class="st lg" title="Лиг">{{ G.league[2] }} {{ G.league[1] }}</span>
+  </header>
+
+  <main class="main">
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <aside class="rail">
+    <div class="rail-stats">
+      <span class="st fire {{ 'off' if not G.streak }}">🔥 {{ G.streak }}</span>
+      <span class="st gem">💎 {{ G.total }}</span>
+    </div>
+
+    <section class="box">
+      <h3>🔥 {{ G.streak }} өдрийн streak</h3>
+      <div class="week">
+        {% for d in G.week %}
+          <div class="wd {{ 'on' if d.on }} {{ 'today' if d.today }}"><b>{{ '🔥' if d.on else '' }}</b><span>{{ d.name }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>🎯 Өдрийн зорилт</h3>
+      <div class="goal-row">
+        <div class="pbar gold"><div style="width: {{ G.goal_pct }}%"></div></div>
+        <b>{{ G.today_xp }}/{{ G.goal }} XP</b>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>{{ G.league[2] }} {{ G.league[1] }} лиг</h3>
+      {% if G.next_league %}
+        <div class="pbar purple"><div style="width: {{ G.league_pct }}%"></div></div>
+        <p class="muted small">{{ G.next_league[2] }} {{ G.next_league[1] }} хүртэл {{ G.next_league[0] - G.total }} XP</p>
+      {% else %}
+        <p class="muted small">Хамгийн дээд лигт хүрлээ! 🏆</p>
+      {% endif %}
+    </section>
+
+    <section class="box sos">
+      <h3>🆘 Яаралтай тусламж</h3>
+      <p class="small"><b>103</b> түргэн тусламж · <b>108</b> хүүхэд, гэр бүл</p>
+    </section>
+    <p class="disclaimer">Энэ апп эмчийн онош, эмчилгээг орлохгүй.</p>
+  </aside>
+</div>
+
+{% if celebrate %}
+<div class="celebrate" id="celebrate">
+  <div class="confetti" id="confetti"></div>
+  <div class="cel-card">
+    {{ mascot('wow', 150) }}
+    <h2>{{ celebrate.title }}!</h2>
+    <div class="cel-stats">
+      <div class="cel-box gold"><span>XP</span><b>+{{ celebrate.xp }}</b></div>
+      <div class="cel-box orange"><span>Streak</span><b>🔥 {{ celebrate.streak }}</b></div>
+    </div>
+    {% if celebrate.goal_done %}<p class="cel-note">🎯 Өдрийн зорилтоо биелүүллээ!</p>{% endif %}
+    {% if celebrate.level_up %}<p class="cel-note">🎉 Шинэ лиг: {{ celebrate.league }}</p>{% endif %}
+    <button class="btn green wide" onclick="closeCelebrate()">Үргэлжлүүлэх</button>
+  </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

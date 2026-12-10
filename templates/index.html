@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block content %}
+<section class="unit">
+  <div>
+    <div class="unit-sub">1-р хэсэг · Өнөөдрийн зам</div>
+    <h1>{{ greeting }}! Өнөөдөр сэтгэлээ арчилъя</h1>
+  </div>
+  <a class="btn white" href="{{ url_for('journal') }}">📈 Тэмдэглэл</a>
+</section>
+
+{% if today_mood %}{% set lv = LEVELS[today_mood.level] %}
+  {{ bubble('Өнөөдрийн түвшин: ' ~ lv.emoji ~ ' ' ~ lv.name ~ '. ' ~ lv.desc, 'calm' if today_mood.level in ('low','hard') else 'happy') }}
+{% else %}
+  {{ bubble('Сайн уу! Би Сэтгэлч байна. Өнөөдөр ямар байгаагаа хэлээч — тэгвэл чамд тохирох дасгалуудыг бэлдье.') }}
+{% endif %}
+
+<div class="path">
+  {% set offsets = [0, 60, 90, 60, 0, -60, -90, -60] %}
+  {% for p in path %}
+    {% set state = 'done' if p.done else ('current' if loop.index0 == current else 'todo') %}
+    <div class="node-wrap" style="--x: {{ offsets[loop.index0 % 8] }}px">
+      {% if state == 'current' %}<div class="start-tip">ЭХЛЭХ</div>{% endif %}
+      <a class="node {{ state }} {{ p.kind }}" href="{{ p.url }}" title="{{ p.title }}">
+        <span>{{ '✓' if p.done else p.icon }}</span>
+      </a>
+      <div class="node-label">{{ p.title }}</div>
+    </div>
+  {% endfor %}
+  {% if current is none %}
+    <div class="path-done">{{ mascot('wow', 110) }}<p><b>Өнөөдрийн замаа бүрэн туулсан! 🎉</b><br>Маргааш уулзъя.</p></div>
+  {% endif %}
+</div>
+
+<section class="unit unit2">
+  <div>
+    <div class="unit-sub">2-р хэсэг · Сэтгэл судлал</div>
+    <h1>Өөрийгөө таньж мэдэх</h1>
+  </div>
+</section>
+<div class="tiles">
+  <a class="tile blue" href="{{ url_for('tests', **{'for': 'Залуучууд'}) }}"><i>🎓</i><b>Залуучуудад</b><span>Асуулга</span></a>
+  <a class="tile purple" href="{{ url_for('tests', **{'for': 'Оюунтан'}) }}"><i>💼</i><b>Оюунтанд</b><span>Асуулга</span></a>
+  <a class="tile navy" href="{{ url_for('sleep') }}"><i>🌙</i><b>Нойр</b><span>Менежмент</span></a>
+  <a class="tile green" href="{{ url_for('stress') }}"><i>🌿</i><b>Стресс</b><span>Менежмент</span></a>
+</div>
+{% endblock %}

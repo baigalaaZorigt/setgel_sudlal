@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Стрессийн менежмент{% endblock %}
+{% block content %}
+<h1 class="page-h">🌿 Стрессийн менежмент</h1>
+<div class="chips filter">
+  {% for a in ['Залуучууд', 'Оюунтан'] %}
+    <a class="chip {{ 'on' if audience == a }}" href="{{ url_for('stress', **{'for': a}) }}"><span>{{ '🎓' if a == 'Залуучууд' else '💼' }} {{ a }}</span></a>
+  {% endfor %}
+</div>
+{{ bubble(data.intro, 'calm', 80) }}
+
+<section class="panel sos-panel">
+  <h2>⚡ Яг одоо стресстэй байна уу?</h2>
+  <div class="tip-grid">
+    {% for title, txt in quick %}<div class="tip orange"><b>{{ title }}</b><p>{{ txt }}</p></div>{% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>{{ audience }}д зориулсан аргууд</h2>
+  <div class="tip-grid">
+    {% for title, txt in data.tips %}<div class="tip"><b>{{ title }}</b><p>{{ txt }}</p></div>{% endfor %}
+  </div>
+  <div class="row-actions">
+    <a class="btn ghost" href="{{ url_for('take_test', test_id='pss10') }}">⚡ PSS-10</a>
+    {% if audience == 'Залуучууд' %}
+      <a class="btn ghost" href="{{ url_for('take_test', test_id='youth_stress') }}">🎓 Залуучуудын асуулга</a>
+    {% else %}
+      <a class="btn ghost" href="{{ url_for('take_test', test_id='burnout') }}">🔋 Ядаргааны асуулга</a>
+    {% endif %}
+    <a class="btn ghost" href="{{ url_for('exercise', ex_id='pmr') }}">💪 Булчин сулруулах</a>
+  </div>
+</section>
+
+<section class="panel ai-panel">
+  <div class="ai-head">
+    {{ mascot('happy', 80) }}
+    <div><h2>AI хувийн стрессийн төлөвлөгөө</h2>
+      {% if relevant %}<p class="muted small">Харгалзах үр дүн: {% for r in relevant %}{{ TESTS[r.test_id].name }} — {{ r.severity }}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+    </div>
+  </div>
+  <label class="lbl">Стрессийн гол эх үүсвэрүүд</label>
+  <div class="chips" id="stressors">
+    {% for s in stressors %}<label class="chip"><input type="checkbox" value="{{ s }}"><span>{{ s }}</span></label>{% endfor %}
+  </div>
+  <label class="lbl">Нэмэлт тайлбар</label>
+  <textarea id="s-details" rows="3" class="big-input" placeholder="Жишээ: 7 хоногт 60 цаг ажилладаг, орой ч имэйл шалгадаг..."></textarea>
+  <button class="btn blue" id="s-send" data-audience="{{ audience }}">🤖 Төлөвлөгөө гаргах</button>
+  <div id="ai-stress" class="ai-out"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>stressPlan();</script>{% endblock %}

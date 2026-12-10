@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Таны түвшин{% endblock %}
+{% block content %}
+<section class="hero-level" style="--c: {{ level.color }}">
+  <div class="big-emoji">{{ level.emoji }}</div>
+  <div>
+    <div class="unit-sub">Өнөөдрийн түвшин · {{ entry.created_at }}</div>
+    <h1>{{ level.name }} <small>{{ entry.score }}/10</small></h1>
+    <p>{{ level.desc }}</p>
+  </div>
+</section>
+
+{% if crisis %}{% include "_crisis.html" %}{% endif %}
+
+<div class="stats">
+  <div><i>😊</i><b>{{ entry.mood }}</b><span>Моод</span></div>
+  <div><i>⚡</i><b>{{ entry.energy }}</b><span>Эрч хүч</span></div>
+  <div><i>😬</i><b>{{ entry.anxiety }}</b><span>Түгшүүр</span></div>
+  <div><i>🌙</i><b>{{ entry.sleep_hours }}</b><span>Нойр</span></div>
+</div>
+
+{{ bubble('Чамд зориулж эдгээр дасгалыг сонголоо. Нэгээс нь эхэлье!', 'calm' if level_key in ('low','hard') else 'happy') }}
+
+<div class="cards">
+  {% for ex_id in level.exercises %}{% set ex = EXERCISES[ex_id] %}
+  <a class="lcard" href="{{ url_for('exercise', ex_id=ex_id) }}">
+    <i>{{ ex.icon }}</i>
+    <div><b>{{ ex.title }}</b><span>{{ ex.category }} · {{ ex.minutes }} мин · +{{ XP.exercise }} XP</span></div>
+    <em>›</em>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="row-actions">
+  <a class="btn green" href="{{ url_for('index') }}">Зам руу буцах</a>
+  <a class="btn blue" href="{{ url_for('journal') }}">🤖 AI-аар шинжлүүлэх</a>
+</div>
+{% endblock %}

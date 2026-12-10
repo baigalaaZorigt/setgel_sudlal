@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Тэмдэглэл ба AI{% endblock %}
+{% block content %}
+<h1 class="page-h">📈 Миний тэмдэглэл</h1>
+
+{% if moods %}
+<section class="panel ai-panel">
+  <div class="ai-head">
+    {{ mascot('happy', 80) }}
+    <div>
+      <h2>AI шинжилгээ</h2>
+      <p class="muted">Сүүлийн 21 бүртгэл, асуулгын үр дүнгээс чинь хэв маяг олж, дасгал санал болгоно.</p>
+    </div>
+    <button class="btn blue" data-ai="/api/ai/mood" data-target="ai-mood">🎁 Нээх</button>
+  </div>
+  <div id="ai-mood" class="ai-out"></div>
+</section>
+
+<section class="panel">
+  <h2>Хандлага</h2>
+  <canvas id="chart" height="220" data-series='{{ chart }}'></canvas>
+  <div class="legend"><span class="l1">Моод</span><span class="l2">Эрч хүч</span><span class="l3">Түгшүүр</span></div>
+</section>
+
+{% if reports %}
+<details class="panel">
+  <summary>Өмнөх AI шинжилгээнүүд ({{ reports|length }})</summary>
+  {% for r in reports %}
+    <div class="past"><div class="muted">{{ r.created_at }}</div><div class="md">{{ r.html|safe }}</div></div>
+  {% endfor %}
+</details>
+{% endif %}
+
+<section class="panel">
+  <h2>Бүртгэлүүд</h2>
+  <div class="entries">
+  {% for m in moods %}{% set lv = LEVELS[m.level] %}
+    <div class="entry" style="--c: {{ lv.color }}">
+      <div class="entry-emoji">{{ lv.emoji }}</div>
+      <div class="entry-body">
+        <div><b>{{ lv.name }}</b> · {{ m.score }}/10 <span class="muted small">{{ m.created_at }}</span></div>
+        <div class="small muted">😊 {{ m.mood }} · ⚡ {{ m.energy }} · 😬 {{ m.anxiety }} · 🌙 {{ m.sleep_hours }}ц {% if m.emotions %}· {{ m.emotions }}{% endif %}</div>
+        {% if m.note %}<div class="small">{{ m.note }}</div>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('journal_delete', row_id=m.id) }}" onsubmit="return confirmDelete()"><button class="x" title="Устгах">×</button></form>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="empty">
+  {{ mascot('calm', 120) }}
+  <p>Одоогоор бүртгэл алга байна.</p>
+  <a class="btn green" href="{{ url_for('mood') }}">Анхны моодоо бүртгэх</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>drawLines('chart', [['mood','#1cb0f6'],['energy','#58c27d'],['anxiety','#ff6b6b']], 10);</script>{% endblock %}

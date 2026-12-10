@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block bodyclass %}lesson{% endblock %}
+{% block content %}
+<div class="lesson-top">
+  <a class="close" href="{{ url_for('tests') }}" title="Гарах">✕</a>
+  <div class="pbar green big"><div id="prog" style="width: 0%"></div></div>
+  <span class="qcount" id="qcount">1/{{ t.questions|length }}</span>
+</div>
+
+<form method="post" id="steps" class="steps-form">
+  {% for q in t.questions %}{% set qi = loop.index0 %}
+  <section class="step {{ 'on' if loop.first }}">
+    <div class="q-intro">{{ t.icon }} {{ t.intro }}</div>
+    <h2 class="q-text">{{ q }}</h2>
+    <div class="opt-list">
+      {% for o in t.options %}
+        <label class="opt"><input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}" required><span><kbd>{{ loop.index }}</kbd>{{ o }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</form>
+
+<div class="checkbar">
+  <div class="checkbar-in">
+    <button class="btn ghost" type="button" id="prev">Буцах</button>
+    <button class="btn green" type="button" id="next" disabled>Үргэлжлүүлэх</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>stepper('steps', 'Үр дүнг харах', true);</script>{% endblock %}

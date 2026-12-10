@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import del_btn, status with context %}
+{% block title %}Асуулгууд{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>📋 Асуулгууд <small class="muted">({{ items|length }})</small></h1>
+  <a class="btn primary" href="{{ url_for('admin.test_edit') }}">+ Шинэ асуулга</a>
+</div>
+<section class="card">
+  <table>
+    <tr><th></th><th>Нэр</th><th>Ангилал</th><th>Асуулт</th><th>Зорилтот бүлэг</th><th>Бөглөсөн</th><th>Төлөв</th><th></th></tr>
+    {% for slug, t in items.items() %}
+    <tr>
+      <td class="ico">{{ t.icon }}</td>
+      <td><a href="{{ url_for('admin.test_edit', slug=slug) }}"><b>{{ t.name }}</b></a><div class="muted small">{{ slug }}</div></td>
+      <td>{{ t.category }}</td>
+      <td>{{ t.questions|length }} × {{ t.options|length }}</td>
+      <td>{% for a in t.audience %}<span class="tag">{{ a }}</span>{% endfor %}</td>
+      <td>{{ used.get(slug, 0) }}</td>
+      <td>{{ status(t.active) }}</td>
+      <td class="actions"><a class="btn sm" href="{{ url_for('admin.test_edit', slug=slug) }}">Засах</a>{{ del_btn(url_for('admin.test_delete', slug=slug), t.name) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

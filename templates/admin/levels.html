@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf with context %}
+{% block title %}Моодын түвшин{% endblock %}
+{% block content %}
+<h1>🌤️ Моодын түвшин</h1>
+<p class="muted">Моод бүртгэлийн дараа сайн сайхны индексээр (Сайн ≥ 7.5, Тогтвортой ≥ 5.5, Ядаргаатай ≥ 3.5, Хүнд &lt; 3.5) түвшин тодорхойлогдоно. Түвшин бүрт харагдах текст, санал болгох дасгалыг энд тохируулна.</p>
+<form method="post" class="form">
+  {{ csrf() }}
+  {% for key, lv in levels.items() %}
+  <section class="card level" style="border-left: 6px solid {{ lv.color }}">
+    <div class="row">
+      <div class="f w1"><label>Emoji</label><input name="{{ key }}_emoji" value="{{ lv.emoji }}" maxlength="8"></div>
+      <div class="f w2"><label>Нэр <small>({{ key }})</small></label><input name="{{ key }}_name" value="{{ lv.name }}"></div>
+      <div class="f w1"><label>Өнгө</label><input type="color" name="{{ key }}_color" value="{{ lv.color }}"></div>
+    </div>
+    <div class="f"><label>Тайлбар</label><textarea name="{{ key }}_desc" rows="2">{{ lv.desc }}</textarea></div>
+    <div class="f"><label>Санал болгох дасгал <small>(3 орчим сонгоно уу)</small></label>
+      <div class="checks">
+        {% for slug, ex in exercises.items() %}
+          <label class="check pill"><input type="checkbox" name="{{ key }}_exercises" value="{{ slug }}" {{ 'checked' if slug in lv.exercises }}> {{ ex.icon }} {{ ex.title }}{% if not ex.active %} <small class="muted">(идэвхгүй)</small>{% endif %}</label>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+  <div class="form-actions sticky"><button class="btn primary">Бүгдийг хадгалах</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf with context %}
+{% block title %}Зөвлөмж{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('admin.tips') }}">← Зөвлөмж</a>
+<h1>{{ tip.title or '+ Шинэ зөвлөмж' }}</h1>
+<form method="post" class="card form">
+  {{ csrf() }}
+  <div class="row">
+    <div class="f w3"><label>Хэсэг</label>
+      <select name="section" id="section">{% for k, label in sections.items() %}<option value="{{ k }}" {{ 'selected' if tip.section == k }}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="f w2" id="aud-wrap"><label>Зорилтот бүлэг <small>(стрессийн аргад)</small></label>
+      <select name="audience"><option value="">—</option>{% for a in audiences %}<option {{ 'selected' if tip.audience == a }}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="f w1"><label>Эрэмбэ</label><input type="number" name="sort" value="{{ tip.sort or 0 }}"></div>
+  </div>
+  <div class="f"><label>Гарчиг *</label><input name="title" value="{{ tip.title or '' }}" required></div>
+  <div class="f"><label>Агуулга</label><textarea name="body" rows="4">{{ tip.body or '' }}</textarea></div>
+  <div class="form-actions"><button class="btn primary">Хадгалах</button></div>
+</form>
+<script>
+  const sec = document.getElementById('section'), aw = document.getElementById('aud-wrap');
+  const upd = () => aw.style.visibility = sec.value === 'stress_tip' ? 'visible' : 'hidden';
+  sec.addEventListener('change', upd); upd();
+</script>
+{% endblock %}

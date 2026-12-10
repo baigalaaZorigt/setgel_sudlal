@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% block title %}Хяналтын самбар{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>📊 Хяналтын самбар</h1>
+  <span class="tag {{ 'ok' if 'Supabase' in backend else 'warn' }}">Өгөгдлийн сан: {{ backend }}</span>
+</div>
+
+<div class="kpis">
+  {% for t, label in tables.items() %}
+    <a class="kpi" href="{{ url_for('admin.data', table=t) }}"><b>{{ counts[t] }}</b><span>{{ label }}</span></a>
+  {% endfor %}
+</div>
+
+<div class="kpis small">
+  {% for label, n in content.items() %}<div class="kpi alt"><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Сүүлийн моод бүртгэл</h2>
+    <table>
+      <tr><th>Огноо</th><th>Түвшин</th><th>Индекс</th><th>Мэдрэмж</th></tr>
+      {% for m in moods %}{% set lv = C.LEVELS.get(m.level) %}
+        <tr><td>{{ m.created_at }}</td><td>{{ lv.emoji if lv }} {{ lv.name if lv else m.level }}</td><td>{{ m.score }}</td><td class="muted">{{ m.emotions }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Бүртгэл алга</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Сүүлийн асуулгын үр дүн</h2>
+    <table>
+      <tr><th>Огноо</th><th>Асуулга</th><th>Оноо</th><th>Түвшин</th></tr>
+      {% for r in results %}{% set t = C.TESTS.get(r.test_id) %}
+        <tr><td>{{ r.created_at }}</td><td>{{ t.name if t else r.test_id }}</td><td>{{ r.score }}/{{ r.max_score }}</td><td>{{ r.severity }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Үр дүн алга</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Түгээмэл асуулга</h2>
+    {% for p in popular %}{% set t = C.TESTS.get(p.test_id) %}
+      <div class="barrow"><span>{{ t.icon if t }} {{ t.name if t else p.test_id }}</span><b>{{ p.n }}</b></div>
+    {% else %}<p class="muted">Өгөгдөл алга</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Түгээмэл дасгал</h2>
+    {% for p in ex_pop %}{% set e = C.EXERCISES.get(p.ref) %}
+      <div class="barrow"><span>{{ e.icon if e }} {{ e.title if e else p.ref }}</span><b>{{ p.n }}</b></div>
+    {% else %}<p class="muted">Өгөгдөл алга</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

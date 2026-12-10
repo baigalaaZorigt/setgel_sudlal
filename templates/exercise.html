@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}{{ ex.title }}{% endblock %}
+{% block bodyclass %}lesson{% endblock %}
+{% block content %}
+<div class="lesson-top">
+  <a class="close" href="{{ url_for('exercises') }}" title="Гарах">✕</a>
+  <div class="pbar green big"><div id="prog" style="width: 0%"></div></div>
+</div>
+
+<h1 class="lesson-h">{{ ex.icon }} {{ ex.title }}</h1>
+{{ bubble(ex.summary, 'calm') }}
+
+{% if ex.breath %}
+<section class="breath-box">
+  <div class="breath-circle" id="circle"><span id="phase">Бэлэн үү?</span><small id="count"></small></div>
+  <div class="row-actions center">
+    <button class="btn blue" id="bstart">▶ Эхлэх</button>
+    <button class="btn ghost" id="bstop">■ Зогсоох</button>
+  </div>
+  <p class="muted" id="cycles"></p>
+</section>
+{% endif %}
+
+<section class="step-list" id="steplist">
+  {% for s in ex.steps %}
+    <label class="step-item"><input type="checkbox"><span class="num">{{ loop.index }}</span><span class="txt">{{ s }}</span><span class="tick">✓</span></label>
+  {% endfor %}
+</section>
+
+{% if ex.tool == 'thought' %}
+<section class="panel" id="thought-form">
+  <h2>💭 Өөрийн бодлын бүртгэл</h2>
+  <label class="lbl">Нөхцөл байдал</label>
+  <textarea id="t-situation" rows="2" class="big-input" placeholder="Жишээ: Хурал дээр илтгэл тавихад дарга юу ч хэлсэнгүй."></textarea>
+  <label class="lbl">Автомат бодол</label>
+  <textarea id="t-thought" rows="2" class="big-input" placeholder="Жишээ: Миний ажил муу байсан."></textarea>
+  <div class="two">
+    <div><label class="lbl">Сэтгэл хөдлөл</label><input id="t-emotion" class="big-input" placeholder="Түгшүүр, ичгүүр..."></div>
+    <div><label class="lbl">Хүч <output id="o-int">60</output>/100</label><input id="t-intensity" type="range" min="0" max="100" value="60" data-out="o-int"></div>
+  </div>
+  <label class="lbl">Миний тэнцвэртэй бодол (заавал биш)</label>
+  <textarea id="t-balanced" rows="2" class="big-input"></textarea>
+  <button class="btn blue" id="t-send">🤖 AI-аар бодлоо шинжлүүлэх</button>
+  <div id="t-crisis"></div>
+  <div id="ai-thought" class="ai-out"></div>
+</section>
+
+{% if thoughts %}
+<details class="panel">
+  <summary>Өмнөх бодлын бүртгэлүүд</summary>
+  {% for t in thoughts %}
+    <p><span class="muted">{{ t.created_at }}</span> — <b>{{ t.thought }}</b> ({{ t.emotion }} {{ t.intensity }}){% if t.balanced %}<br>→ {{ t.balanced }}{% endif %}</p>
+  {% endfor %}
+</details>
+{% endif %}
+<template id="crisis-tpl">{% include "_crisis.html" %}</template>
+{% endif %}
+
+<form method="post" action="{{ url_for('exercise_done', ex_id=ex_id) }}" class="checkbar">
+  <div class="checkbar-in">
+    <span class="muted" id="done-hint">Алхам бүрийг тэмдэглээд дуусгаарай</span>
+    <button class="btn green" id="finish">Дуусгах · +{{ XP.exercise }} XP</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  stepChecklist();
+  {% if ex.breath %}breathing({{ breath|safe }});{% endif %}
+  {% if ex.tool == 'thought' %}thoughtRecord();{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf with context %}
+{% block title %}{{ 'Дасгал засах' if slug else 'Шинэ дасгал' }}{% endblock %}
+{% block content %}
+{% set ex = ex or {} %}
+<a class="back" href="{{ url_for('admin.exercises') }}">← Дасгалууд</a>
+<h1>{{ (ex.icon ~ ' ' ~ ex.title) if slug else '+ Шинэ дасгал' }}</h1>
+
+<form method="post" class="card form">
+  {{ csrf() }}
+  <div class="row">
+    <div class="f w1"><label>Дүрс (emoji)</label><input name="icon" value="{{ ex.icon or '🧘' }}" maxlength="8"></div>
+    <div class="f w3"><label>Нэр *</label><input name="title" value="{{ ex.title or '' }}" required></div>
+    <div class="f w2"><label>ID * <small>(латин, өөрчлөгдөхгүй)</small></label>
+      <input name="slug" value="{{ ex.slug or slug or '' }}" {{ 'disabled' if slug }} pattern="[a-z0-9_]{2,40}" required placeholder="box_breathing"></div>
+  </div>
+  <div class="row">
+    <div class="f w2"><label>Ангилал</label><input name="category" value="{{ ex.category or '' }}" list="cats" placeholder="Амьсгал"></div>
+    <datalist id="cats">{% for c in ['Амьсгал','Ухамсарт байдал','Танин мэдэхүй','Бие','Эерэг сэтгэл зүй'] %}<option value="{{ c }}">{% endfor %}</datalist>
+    <div class="f w1"><label>Хугацаа (мин)</label><input type="number" name="minutes" min="1" value="{{ ex.minutes or 5 }}"></div>
+    <div class="f w1"><label>Эрэмбэ</label><input type="number" name="sort" value="{{ ex.sort or 0 }}"></div>
+    <div class="f w2"><label>Нэмэлт хэрэгсэл</label>
+      <select name="tool"><option value="">— Байхгүй —</option><option value="thought" {{ 'selected' if ex.tool == 'thought' }}>💭 CBT бодлын бүртгэл + AI</option></select></div>
+  </div>
+  <div class="f"><label>Товч тайлбар</label><textarea name="summary" rows="2">{{ ex.summary or '' }}</textarea></div>
+  <div class="f"><label>Алхамууд * <small>(мөр бүр нэг алхам)</small></label>
+    <textarea name="steps" rows="7">{{ (ex.steps or [])|join('\n') }}</textarea></div>
+  <div class="f"><label>Амьсгалын хэмнэл <small>(заавал биш · мөр бүр: <code>Үйлдэл | секунд</code>. "ав" үгтэй бол тойрог томорно, "гарга" үгтэй бол жижгэрнэ)</small></label>
+    <textarea name="breath" rows="4" placeholder="Амьсгал ав | 4&#10;Барь | 7&#10;Удаан гарга | 8">{% for b in ex.breath or [] %}{{ b[0]|trim }} | {{ b[1]|string|trim }}
+{% endfor %}</textarea></div>
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if ex.active is not defined or ex.active }}> Идэвхтэй (апп дээр харагдана)</label>
+  <div class="form-actions">
+    <button class="btn primary">Хадгалах</button>
+    {% if slug %}<a class="btn" href="{{ url_for('exercise', ex_id=slug) }}" target="_blank">Апп дээр харах ↗</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

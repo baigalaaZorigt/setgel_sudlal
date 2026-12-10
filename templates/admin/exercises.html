@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import del_btn, status with context %}
+{% block title %}Дасгалууд{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>🧘 Дасгалууд <small class="muted">({{ items|length }})</small></h1>
+  <a class="btn primary" href="{{ url_for('admin.exercise_edit') }}">+ Шинэ дасгал</a>
+</div>
+<section class="card">
+  <table>
+    <tr><th></th><th>Нэр</th><th>Ангилал</th><th>Хугацаа</th><th>Төрөл</th><th>Түвшинд</th><th>Төлөв</th><th></th></tr>
+    {% for slug, ex in items.items() %}
+    <tr>
+      <td class="ico">{{ ex.icon }}</td>
+      <td><a href="{{ url_for('admin.exercise_edit', slug=slug) }}"><b>{{ ex.title }}</b></a><div class="muted small">{{ slug }} · {{ ex.steps|length }} алхам</div></td>
+      <td>{{ ex.category }}</td>
+      <td>{{ ex.minutes }} мин</td>
+      <td>{% if ex.breath %}<span class="tag">Амьсгал</span>{% endif %}{% if ex.tool == 'thought' %}<span class="tag">CBT</span>{% endif %}</td>
+      <td class="small">{% for k, lv in levels.items() if slug in lv.exercises %}{{ lv.emoji }} {% endfor %}</td>
+      <td>{{ status(ex.active) }}</td>
+      <td class="actions"><a class="btn sm" href="{{ url_for('admin.exercise_edit', slug=slug) }}">Засах</a>{{ del_btn(url_for('admin.exercise_delete', slug=slug), ex.title) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

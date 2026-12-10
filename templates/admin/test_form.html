@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf with context %}
+{% block title %}{{ 'Асуулга засах' if slug else 'Шинэ асуулга' }}{% endblock %}
+{% block content %}
+{% set t = t or {} %}
+{% if t.reverse_raw is defined %}{% set reverse_txt = t.reverse_raw %}
+{% else %}{% set ns = namespace(r=[]) %}{% for i in t.reverse or [] %}{% set ns.r = ns.r + [(i + 1)|string] %}{% endfor %}{% set reverse_txt = ns.r|join(', ') %}{% endif %}
+{% if t.crisis_raw is defined %}{% set crisis_txt = t.crisis_raw %}{% else %}{% set crisis_txt = (t.crisis_item + 1) if t.crisis_item is not none and t.crisis_item is defined else '' %}{% endif %}
+
+<a class="back" href="{{ url_for('admin.tests') }}">← Асуулгууд</a>
+<h1>{{ (t.icon ~ ' ' ~ t.name) if slug else '+ Шинэ асуулга' }}</h1>
+
+<form method="post" class="card form">
+  {{ csrf() }}
+  <div class="row">
+    <div class="f w1"><label>Дүрс</label><input name="icon" value="{{ t.icon or '📋' }}" maxlength="8"></div>
+    <div class="f w3"><label>Нэр *</label><input name="name" value="{{ t.name or '' }}" required placeholder="PHQ-9 · Депрессийн шинжүүр"></div>
+    <div class="f w2"><label>ID *</label><input name="slug" value="{{ t.slug or slug or '' }}" {{ 'disabled' if slug }} pattern="[a-z0-9_]{2,40}" required placeholder="phq9"></div>
+  </div>
+  <div class="row">
+    <div class="f w2"><label>Ангилал</label><input name="category" value="{{ t.category or '' }}" list="tcats"></div>
+    <datalist id="tcats">{% for c in ['Сэтгэл гутрал','Түгшүүр','Стресс','Нойр','Сайн сайхан байдал','Ядаргаа'] %}<option value="{{ c }}">{% endfor %}</datalist>
+    <div class="f w1"><label>Хугацаа (мин)</label><input type="number" name="minutes" min="1" value="{{ t.minutes or 3 }}"></div>
+    <div class="f w1"><label>Эрэмбэ</label><input type="number" name="sort" value="{{ t.sort or 0 }}"></div>
+    <div class="f w3"><label>Зорилтот бүлэг</label>
+      <div class="checks">{% for a in audiences %}<label class="check"><input type="checkbox" name="audience" value="{{ a }}" {{ 'checked' if a in (t.audience or []) }}> {{ a }}</label>{% endfor %}</div></div>
+  </div>
+  <div class="f"><label>Заавар (асуулт бүрийн дээр харагдана)</label><textarea name="intro" rows="2">{{ t.intro or '' }}</textarea></div>
+
+  <div class="row">
+    <div class="f w3"><label>Асуултууд * <small>(мөр бүр нэг асуулт)</small></label>
+      <textarea name="questions" rows="11">{{ (t.questions or [])|join('\n') }}</textarea></div>
+    <div class="f w2"><label>Хариултын сонголт * <small>(дээрээс доош 0, 1, 2… оноо)</small></label>
+      <textarea name="options" rows="11" placeholder="Огт үгүй&#10;Хэд хэдэн өдөр&#10;Хагасаас илүү өдөр&#10;Бараг өдөр бүр">{{ (t.options or [])|join('\n') }}</textarea></div>
+  </div>
+
+  <div class="f"><label>Онооны хүрээ * <small>(мөр бүр: <code>дээд оноо | нэр | #өнгө | зөвлөмж</code>, багаас их рүү)</small></label>
+    <textarea name="bands" rows="5" class="mono" placeholder="4 | Хамгийн бага | #2e9e6b | Шинж бараг алга...">{% if t.bands_raw is defined %}{{ t.bands_raw }}{% else %}{% for b in t.bands or [] %}{{ b[0] }} | {{ b[1] }} | {{ b[2] }} | {{ b[3] }}
+{% endfor %}{% endif %}</textarea></div>
+
+  <div class="row">
+    <div class="f w2"><label>Урвуу оноотой асуултууд <small>(дугаар, таслалаар: 4, 5, 7)</small></label><input name="reverse" value="{{ reverse_txt }}"></div>
+    <div class="f w1"><label>Үржүүлэгч <small>(WHO-5 = 4)</small></label><input type="number" name="multiplier" min="1" value="{{ t.multiplier or 1 }}"></div>
+    <div class="f w2"><label>Хямралын асуулт <small>(дугаар · 0-ээс их хариулбал тусламжийн утас гарна)</small></label><input name="crisis_item" value="{{ crisis_txt }}" placeholder="9"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if t.active is not defined or t.active }}> Идэвхтэй (апп дээр харагдана)</label>
+  <div class="form-actions">
+    <button class="btn primary">Хадгалах</button>
+    {% if slug %}<a class="btn" href="{{ url_for('take_test', test_id=slug) }}" target="_blank">Апп дээр харах ↗</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Үр дүн · {{ t.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('tests') }}">‹ Асуулгууд</a>
+<h1 class="page-h">{{ t.icon }} {{ t.name }}</h1>
+
+{% if r.crisis %}{% include "_crisis.html" %}{% endif %}
+
+<section class="hero-level" style="--c: {{ r.color }}">
+  <div class="gauge"><b>{{ r.score }}</b><small>/ {{ r.max_score }}</small></div>
+  <div>
+    <div class="unit-sub">{{ row.created_at }}</div>
+    <h1>{{ r.severity }}</h1>
+    <p>{{ r.advice }}</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Онооны хүрээ</h3>
+  <div class="bands">
+    {% set ns = namespace(lo=0) %}
+    {% for b in t.bands %}
+      <div class="band {{ 'cur' if b[1] == r.severity }}" style="--c: {{ b[2] }}"><b>{{ b[1] }}</b><span>{{ ns.lo }}–{{ b[0] }}</span></div>
+      {% set ns.lo = b[0] + 1 %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel ai-panel">
+  <div class="ai-head">
+    {{ mascot('happy', 80) }}
+    <div><h2>AI тайлбар</h2><p class="muted">Хариулт бүрийг чинь харгалзан хувийн тайлбар, зөвлөмж гаргана.</p></div>
+    <button class="btn blue" data-ai="{{ url_for('api_ai_test', row_id=row.id) }}" data-target="ai-test">🤖 Тайлбарлуулах</button>
+  </div>
+  <div id="ai-test" class="ai-out"></div>
+</section>
+
+{% if history|length > 1 %}
+<section class="panel">
+  <h3>Энэ асуулгын түүх</h3>
+  <div class="entries">
+    {% for h in history %}<a class="entry" href="{{ url_for('test_result', row_id=h.id) }}"><div class="entry-body"><b>{{ h.score }}/{{ h.max_score }} · {{ h.severity }}</b><div class="small muted">{{ h.created_at }}</div></div></a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="row-actions">
+  <a class="btn green" href="{{ url_for('index') }}">Зам руу буцах</a>
+  {% if t.category == 'Нойр' %}<a class="btn blue" href="{{ url_for('sleep') }}">🌙 Нойрны менежмент</a>{% endif %}
+  {% if t.category in ('Стресс', 'Ядаргаа') %}<a class="btn blue" href="{{ url_for('stress', **{'for': 'Оюунтан' if row.test_id == 'burnout' else 'Залуучууд'}) }}">🌿 Стрессийн менежмент</a>{% endif %}
+</div>
+{% endblock %}

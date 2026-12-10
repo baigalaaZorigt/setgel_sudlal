@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf with context %}
+{% block title %}Тохиргоо{% endblock %}
+{% block content %}
+<h1>⚙️ Тохиргоо</h1>
+<form method="post" class="form">
+  {{ csrf() }}
+  <section class="card danger-card">
+    <h2>🆘 Хямралын үеийн тусламж</h2>
+    <div class="f"><label>Анхааруулгын текст</label><textarea name="crisis_text" rows="2">{{ s.crisis.text }}</textarea></div>
+    <div class="row">
+      <div class="f w1"><label>Тусламжийн утсууд <small>(мөр бүр: <code>дугаар | тайлбар</code>)</small></label>
+        <textarea name="crisis_lines" rows="4">{% for n, l in s.crisis.lines %}{{ n }} | {{ l }}
+{% endfor %}</textarea></div>
+      <div class="f w1"><label>Хямралын түлхүүр үгс <small>(мөр бүр нэг · тэмдэглэлд гарвал анхааруулга харуулна)</small></label>
+        <textarea name="crisis_words" rows="4">{{ s.crisis_words|join('\n') }}</textarea></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>😊 Моод бүртгэл</h2>
+    <div class="f"><label>Мэдрэмжийн сонголтууд <small>(мөр бүр нэг)</small></label>
+      <textarea name="emotions" rows="6">{{ s.emotions|join('\n') }}</textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>🌿 Стрессийн менежмент</h2>
+    <div class="row">
+      {% for a in audiences %}
+      <div class="f w1">
+        <label>{{ a }} — танилцуулга</label><textarea name="intro_{{ a }}" rows="3">{{ s.stress_intro.get(a, '') }}</textarea>
+        <label>{{ a }} — стрессийн эх үүсвэрүүд <small>(мөр бүр нэг)</small></label><textarea name="stressors_{{ a }}" rows="8">{{ s.stressors.get(a, [])|join('\n') }}</textarea>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🎮 Тоглоомчлол</h2>
+    <div class="row">
+      <div class="f w1"><label>🎯 Өдрийн зорилт (XP)</label><input type="number" name="daily_goal" min="1" value="{{ s.daily_goal }}"></div>
+      {% for k, label in xp_labels.items() %}
+        <div class="f w1"><label>{{ label }} (XP)</label><input type="number" name="xp_{{ k }}" min="0" value="{{ s.xp.get(k, 0) }}"></div>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="form-actions sticky"><button class="btn primary">Хадгалах</button></div>
+</form>
+{% endblock %}

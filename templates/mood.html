@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Өнөөдрийн моод{% endblock %}
+{% block bodyclass %}lesson{% endblock %}
+{% block content %}
+<div class="lesson-top">
+  <a class="close" href="{{ url_for('index') }}" title="Гарах">✕</a>
+  <div class="pbar green big"><div id="prog" style="width: 0%"></div></div>
+</div>
+
+<form method="post" id="steps" class="steps-form">
+  <section class="step on">
+    {{ bubble('Өнөөдөр сэтгэл санаа чинь ямар байна?') }}
+    <div class="faces" data-name="mood">
+      {% for v, e, t in [(2,'😢','Маш муу'),(4,'😕','Муу'),(6,'😐','Дунд'),(8,'🙂','Сайн'),(10,'😄','Маш сайн')] %}
+        <label class="face"><input type="radio" name="mood" value="{{ v }}" required><span><i>{{ e }}</i>{{ t }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step">
+    {{ bubble('Эрч хүч чинь хэр байна?') }}
+    <div class="faces">
+      {% for v, e, t in [(2,'🪫','Туйлдсан'),(4,'😴','Ядарсан'),(6,'🙂','Хэвийн'),(8,'💪','Эрчтэй'),(10,'⚡','Маш эрчтэй')] %}
+        <label class="face"><input type="radio" name="energy" value="{{ v }}" required><span><i>{{ e }}</i>{{ t }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step">
+    {{ bubble('Түгшүүр, стресс хэр байна?', 'calm') }}
+    <div class="faces">
+      {% for v, e, t in [(1,'😌','Тайван'),(3,'🙂','Бага'),(5,'😬','Дунд'),(7,'😟','Их'),(10,'😰','Маш их')] %}
+        <label class="face"><input type="radio" name="anxiety" value="{{ v }}" required><span><i>{{ e }}</i>{{ t }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step">
+    {{ bubble('Өнгөрсөн шөнө хэдэн цаг унтсан бэ?', 'calm') }}
+    <div class="faces">
+      {% for v, t in [(4,'≤4 цаг'),(5,'5 цаг'),(6,'6 цаг'),(7,'7 цаг'),(8,'8 цаг'),(9.5,'9+ цаг')] %}
+        <label class="face"><input type="radio" name="sleep_hours" value="{{ v }}" required><span><i>🌙</i>{{ t }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step">
+    {{ bubble('Ямар мэдрэмж давамгайлж байна? Олныг сонгож болно.') }}
+    <div class="chips big">
+      {% for e in emotions %}
+        <label class="chip"><input type="checkbox" name="emotions" value="{{ e }}"><span>{{ e }}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step">
+    {{ bubble('Өнөөдөр юу болов? Бичих дуртай бол бичээрэй (заавал биш).') }}
+    <textarea name="note" rows="5" class="big-input" placeholder="Жишээ: Шалгалтын өмнө сандарсан, гэхдээ найзтайгаа уулзаад дээрдсэн..."></textarea>
+  </section>
+</form>
+
+<div class="checkbar">
+  <div class="checkbar-in">
+    <button class="btn ghost" type="button" id="prev">Буцах</button>
+    <button class="btn green" type="button" id="next" disabled>Үргэлжлүүлэх</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>stepper('steps', 'Дуусгах');</script>{% endblock %}

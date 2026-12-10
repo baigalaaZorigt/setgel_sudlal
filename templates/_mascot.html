@@ -1,0 +1,34 @@
+{# "Сэтгэлч" — апп-ын өөрийн үүл дүр. mood: happy | calm | sad | wow #}
+{% macro mascot(mood='happy', size=120) -%}
+<svg class="mascot m-{{ mood }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity=".08"/>
+  <g class="m-body">
+    <path d="M30 92c-14 0-22-10-22-21 0-11 8-19 19-20 2-17 15-29 32-29 15 0 27 9 31 23 13 1 22 11 22 24 0 13-10 23-23 23z"
+          fill="#fff" stroke="#c9d6ff" stroke-width="4"/>
+    <ellipse cx="34" cy="74" rx="7" ry="4.5" fill="#ffb3c7" opacity=".8"/>
+    <ellipse cx="86" cy="74" rx="7" ry="4.5" fill="#ffb3c7" opacity=".8"/>
+    {% if mood == 'sad' %}
+      <path d="M40 62q6-5 12 0M68 62q6-5 12 0" stroke="#3c3c3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M50 82q10-7 20 0" stroke="#3c3c3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    {% elif mood == 'calm' %}
+      <path d="M40 62q6 5 12 0M68 62q6 5 12 0" stroke="#3c3c3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M52 78q8 5 16 0" stroke="#3c3c3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    {% elif mood == 'wow' %}
+      <circle cx="46" cy="60" r="7" fill="#3c3c3c"/><circle cx="74" cy="60" r="7" fill="#3c3c3c"/>
+      <circle cx="48" cy="57" r="2.5" fill="#fff"/><circle cx="76" cy="57" r="2.5" fill="#fff"/>
+      <ellipse cx="60" cy="81" rx="7" ry="8" fill="#3c3c3c"/>
+    {% else %}
+      <circle cx="46" cy="60" r="6" fill="#3c3c3c"/><circle cx="74" cy="60" r="6" fill="#3c3c3c"/>
+      <circle cx="48" cy="58" r="2" fill="#fff"/><circle cx="76" cy="58" r="2" fill="#fff"/>
+      <path d="M48 76q12 12 24 0" stroke="#3c3c3c" stroke-width="4" fill="#ff7a8a" stroke-linecap="round"/>
+    {% endif %}
+  </g>
+</svg>
+{%- endmacro %}
+
+{% macro bubble(text, mood='happy', size=90) -%}
+<div class="speech">
+  {{ mascot(mood, size) }}
+  <div class="bubble">{{ text }}</div>
+</div>
+{%- endmacro %}

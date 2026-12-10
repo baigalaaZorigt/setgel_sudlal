@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Дасгалууд{% endblock %}
+{% block content %}
+<h1 class="page-h">🧘 Сэтгэхүйн дасгалууд</h1>
+<div class="chips filter">
+  <a class="chip {{ 'on' if not level }}" href="{{ url_for('exercises') }}"><span>Бүгд</span></a>
+  {% for k, lv in LEVELS.items() %}
+    <a class="chip {{ 'on' if level == k }}" href="{{ url_for('exercises', level=k) }}"><span>{{ lv.emoji }} {{ lv.name }}</span></a>
+  {% endfor %}
+</div>
+
+<div class="ex-grid">
+  {% for ex_id, ex in items.items() %}
+    {% set rec = level and ex_id in LEVELS[level].exercises %}
+    <a class="ex-card {{ 'rec' if rec }} {{ 'dim' if level and not rec }}" href="{{ url_for('exercise', ex_id=ex_id) }}">
+      {% if rec %}<em class="badge">САНАЛ БОЛГОСОН</em>{% endif %}
+      <i>{{ ex.icon }}</i>
+      <b>{{ ex.title }}</b>
+      <span>{{ ex.minutes }} мин · +{{ XP.exercise }} XP</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

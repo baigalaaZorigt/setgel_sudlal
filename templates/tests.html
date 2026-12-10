@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_mascot.html" import mascot, bubble %}
+{% block title %}Сэтгэл судлалын асуулга{% endblock %}
+{% block content %}
+<h1 class="page-h">📋 Сэтгэл судлалын асуулга</h1>
+{{ bubble('Эдгээр нь шинжүүр асуулга — онош биш. Өөрийгөө ажиглаж, мэргэжилтэнтэй ярилцахад тусална.', 'calm', 80) }}
+
+<div class="chips filter">
+  <a class="chip {{ 'on' if not audience }}" href="{{ url_for('tests') }}"><span>Бүгд</span></a>
+  <a class="chip {{ 'on' if audience == 'Залуучууд' }}" href="{{ url_for('tests', **{'for': 'Залуучууд'}) }}"><span>🎓 Залуучууд</span></a>
+  <a class="chip {{ 'on' if audience == 'Оюунтан' }}" href="{{ url_for('tests', **{'for': 'Оюунтан'}) }}"><span>💼 Оюунтан</span></a>
+</div>
+
+<div class="cards">
+  {% for tid, t in items.items() %}
+  <a class="lcard" href="{{ url_for('take_test', test_id=tid) }}">
+    <i>{{ t.icon }}</i>
+    <div>
+      <b>{{ t.name }}</b>
+      <span>{{ t.category }} · {{ t.questions|length }} асуулт · {{ t.minutes }} мин · +{{ XP.test }} XP</span>
+      <div class="aud">{% for a in t.audience %}<em>{{ a }}</em>{% endfor %}</div>
+    </div>
+    <em>›</em>
+  </a>
+  {% endfor %}
+</div>
+
+{% if results %}
+<section class="panel">
+  <h2>Миний үр дүнгүүд</h2>
+  <div class="entries">
+  {% for r in results %}
+    <a class="entry" href="{{ url_for('test_result', row_id=r.id) }}">
+      <div class="entry-emoji">{{ TESTS[r.test_id].icon }}</div>
+      <div class="entry-body"><b>{{ TESTS[r.test_id].name }}</b><div class="small muted">{{ r.score }}/{{ r.max_score }} · {{ r.severity }} · {{ r.created_at }}</div></div>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

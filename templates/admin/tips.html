@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import del_btn with context %}
+{% block title %}Зөвлөмж{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>💡 Нойр, стрессийн зөвлөмж</h1>
+  <a class="btn primary" href="{{ url_for('admin.tip_edit') }}">+ Шинэ зөвлөмж</a>
+</div>
+{% for sec, label in sections.items() %}
+<section class="card">
+  <div class="head"><h2>{{ label }}</h2><a class="btn sm" href="{{ url_for('admin.tip_edit', section=sec) }}">+ Нэмэх</a></div>
+  <table>
+    <tr><th>#</th>{% if sec == 'stress_tip' %}<th>Бүлэг</th>{% endif %}<th>Гарчиг</th><th>Агуулга</th><th></th></tr>
+    {% for r in rows if r.section == sec %}
+    <tr>
+      <td class="muted">{{ r.sort }}</td>
+      {% if sec == 'stress_tip' %}<td><span class="tag">{{ r.audience }}</span></td>{% endif %}
+      <td><a href="{{ url_for('admin.tip_edit', tip_id=r.id) }}"><b>{{ r.title }}</b></a></td>
+      <td class="muted small">{{ r.body }}</td>
+      <td class="actions"><a class="btn sm" href="{{ url_for('admin.tip_edit', tip_id=r.id) }}">Засах</a>{{ del_btn(url_for('admin.tip_delete', tip_id=r.id), r.title) }}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">Хоосон</td></tr>{% endfor %}
+  </table>
+</section>
+{% endfor %}
+{% endblock %}
